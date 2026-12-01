@@ -49,9 +49,13 @@ jobs:
         env:
           SCHED_TOKEN: ${{ secrets.SCHED_TOKEN }}
         run: |
+          # bash -e (ברירת המחדל של GitHub Actions) מפיל את כל הצעד אם node יוצא עם שגיאה.
+          # בלי ה-"|| true" כאן, תקלה חוזרת (למשל SCHED_TOKEN לא תקין) הייתה מפילה את ה-job,
+          # וזה - יחד עם ההפעלה-מחדש בצעד הקודם - יוצר שרשרת ריצות שנכשלות תוך שניות, שוב ושוב.
+          # עם ה-"|| true" תקלה כזו רק נרשמת וממתינה לסבב הבא, ולא עוצרת את הלולאה.
           end=$(( $(date +%s) + 345*60 ))
           while [ "$(date +%s)" -lt "$end" ]; do
-            node scheduler.js
+            node scheduler.js || echo "::warning::scheduler.js נכשל בסבב הזה, ממשיכים לסבב הבא"
             sleep 240
           done
 
