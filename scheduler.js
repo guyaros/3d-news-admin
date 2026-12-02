@@ -25,7 +25,9 @@ function buildTasksTxt(board) {
 }
 
 async function gh(p, opts = {}) {
-  const r = await fetch(API + p, { ...opts, headers: { Authorization: `Bearer ${TOKEN}`, Accept: "application/vnd.github+json",
+  // בלי timeout, בקשת רשת שנתקעת (למשל תקלת רשת חד-פעמית) הייתה תוקעת את כל הלולאה
+  // לנצח - node לא יוצא עם שגיאה, אז גם ה-"|| echo" ב-workflow לא עוזר כאן.
+  const r = await fetch(API + p, { ...opts, signal: AbortSignal.timeout(30000), headers: { Authorization: `Bearer ${TOKEN}`, Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "3d-news-scheduler" } });
   if (!r.ok) { const b = await r.json().catch(() => ({})); const e = new Error(`${r.status} ${b.message || ""}`); e.status = r.status; throw e; }
   return r.status === 204 ? null : r.json();

@@ -55,7 +55,7 @@ jobs:
           # עם ה-"|| true" תקלה כזו רק נרשמת וממתינה לסבב הבא, ולא עוצרת את הלולאה.
           end=$(( $(date +%s) + 345*60 ))
           while [ "$(date +%s)" -lt "$end" ]; do
-            node scheduler.js || echo "::warning::scheduler.js נכשל בסבב הזה, ממשיכים לסבב הבא"
+            timeout 60 node scheduler.js || echo "::warning::scheduler.js נכשל או נתקע בסבב הזה (timeout 60s), ממשיכים לסבב הבא"
             sleep 240
           done
 
